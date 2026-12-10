@@ -39,7 +39,7 @@ QUALIFICATIONS = [
     'USMLE Step 1 · Pass',
     'USMLE Step 2 CK · Pass',
     'OET Medicine · Pass',
-    'USMLE Step 3 · Planned completion before December 2026',
+    'USMLE Step 3 · Planned for January 2027',
     'Attending Physician qualification · Intermediate professional title, Anesthesiology · China, 2024',
     'Physician Qualification Certificate and Physician Practice Certificate · China, 2016',
     'Associate Senior Professional Title in Research (Associate Researcher) · Zhejiang Province, China, 2025',

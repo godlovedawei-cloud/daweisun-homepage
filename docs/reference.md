@@ -9,7 +9,7 @@ The September 2026 CV is the principal source, supplemented by the December 2025
 
 The clinical postdoctoral appointment overlapped the national standardized residency and initial postresidency work; it is explained as a Chinese program integrating research and clinical training. The Associate Researcher appointment from November 2024 concerns cerebral ischemia and neuroprotection, with no ongoing clinical practice asserted. Chinese professional titles are labeled by country; no U.S. licensure or ABA equivalence is asserted.
 
-The owner confirmed Step 1, Step 2 CK, and OET passes, ECFMG certification in 2026, and planned Step 3 completion before December 2026. Expired resuscitation certificates are omitted. Torrance Memorial Hospital’s Department of Anesthesiology observership is dated October 2026; the University of Utah Hospital observership is dated November 2026. At the owner’s request, status labels and observation-area descriptions are omitted. Both last four weeks. The Utah department name is owner-supplied. No hands-on U.S. clinical practice is claimed.
+The owner confirmed Step 1, Step 2 CK, and OET passes and ECFMG certification in 2026. The owner plans to take Step 3 in January 2027. Expired resuscitation certificates are omitted. Torrance Memorial Hospital’s Department of Anesthesiology observership is dated October 2026; the University of Utah Hospital observership is dated November 2026. At the owner’s request, status labels and observation-area descriptions are omitted. Both last four weeks. The Utah department name is owner-supplied. No hands-on U.S. clinical practice is claimed.
 
 UCSF visiting research was mentored by Donna Ferriero. ORCID 0000-0002-6631-8527 and Google Scholar Jt5Ds1kAAAAJ were confirmed by the owner; the Scholar link is also listed in the public ORCID profile. No unverified reviewer or bibliography profile is linked.
 
@@ -100,7 +100,7 @@ The 0.7–1.3 age-adjusted MAC range is described as the adult B-Unaware ETAG al
 
 ## Private visit analytics — October 30, 2026
 
-All four pages send pageviews, approximate engagement/scroll and selected link clicks to the independent `daweisun-visit-log` Cloudflare Worker. Records expire after 90 days. The private dashboard displays Beijing time and groups records by IP plus a random browser label (`daweisun.analytics.visitor.v1`). These fields cannot identify a particular person. No patient records, form values or calculation results are read or transmitted. Paths omit queries/fragments, referrers retain only the origin, and tracked links omit queries/fragments. Offline events are dropped, not queued or replayed. Fetches time out after 30 seconds with no retries.
+All four pages send pageviews, approximate engagement/scroll and selected link clicks to the independent `daweisun-visit-log` Cloudflare Worker. Records expire after 90 days. The private dashboard displays times in the viewing browser’s local time zone and groups records by IP plus a random browser label (`daweisun.analytics.visitor.v1`). These fields cannot identify a particular person. No patient records, form values or calculation results are read or transmitted. Paths omit queries/fragments, referrers retain only the origin, and tracked links omit queries/fragments. Offline events are dropped, not queued or replayed. Fetches time out after 30 seconds with no retries.
 
 Dashboard: https://daweisun-visit-log.yanxiawei-visit-log.workers.dev/admin
 
