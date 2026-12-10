@@ -157,18 +157,21 @@ export async function loadRows(env, cursor) {
 export function aggregateVisitors(rows) {
   const grouped = new Map();
   for (const row of rows) {
-    const key = `${row.ip}|${row.visitorId || 'anonymous'}`;
+    const key = row.visitorId ? `browser:${row.visitorId}` : `ip:${row.ip}`;
     let v = grouped.get(key);
     if (!v) {
-      v = { ip: row.ip, visitorId: row.visitorId || 'anonymous', visitCount: 0, firstSeen: row.timestamp, lastSeen: row.timestamp,
-        country: row.country, region: row.region, city: row.city, timezone: row.timezone, asn: row.asn, asOrganization: row.asOrganization,
-        deviceType: row.deviceType, browser: row.browser, os: row.os, browserTimezone: row.browserTimezone, colorScheme: row.colorScheme,
-        paths: new Set(), referrers: new Set(), linkClicks: {}, totalActiveSeconds: 0, maxScrollPercent: 0,
+      v = { visitorId: row.visitorId || 'anonymous', visitCount: 0, firstSeen: row.timestamp, lastSeen: '',
+        ips: new Set(), paths: new Set(), referrers: new Set(), linkClicks: {}, totalActiveSeconds: 0, maxScrollPercent: 0,
         legacyEventCount: 0, legacyActiveSeconds: 0, legacyDisplayDepthPercent: 0, visits: new Map() };
       grouped.set(key, v);
     }
     if (row.timestamp < v.firstSeen) v.firstSeen = row.timestamp;
-    if (row.timestamp > v.lastSeen) v.lastSeen = row.timestamp;
+    if (row.timestamp > v.lastSeen) {
+      Object.assign(v, { ip: row.ip, lastSeen: row.timestamp,
+        country: row.country, region: row.region, city: row.city, timezone: row.timezone, asn: row.asn, asOrganization: row.asOrganization,
+        deviceType: row.deviceType, browser: row.browser, os: row.os, browserTimezone: row.browserTimezone, colorScheme: row.colorScheme });
+    }
+    v.ips.add(row.ip);
     if (row.path) v.paths.add(row.path);
     if (row.referrer) v.referrers.add(row.referrer);
     if (row.eventType === 'link-click' && row.linkType) v.linkClicks[row.linkType] = (v.linkClicks[row.linkType] || 0) + 1;
@@ -197,7 +200,7 @@ export function aggregateVisitors(rows) {
     const visits = [...v.visits.values()].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen));
     const visibleMs = visits.reduce((sum, visit) => sum + visit.visibleMs, 0);
     const activeMs = visits.reduce((sum, visit) => sum + visit.activeMs, 0);
-    return { ...v, paths: [...v.paths], referrers: [...v.referrers], visits,
+    return { ...v, ips: [...v.ips], paths: [...v.paths], referrers: [...v.referrers], visits,
       visitCount: v.visitCount + visits.length, totalVisibleSeconds: Math.floor(visibleMs / 1000),
       totalActiveSeconds: Math.floor(activeMs / 1000) + v.legacyActiveSeconds,
       totalMeasuredActiveSeconds: Math.floor(activeMs / 1000),

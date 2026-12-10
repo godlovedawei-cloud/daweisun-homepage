@@ -6,7 +6,7 @@ export function adminPage(nonce) {
 </style></head><body><main>
 <h1>Dawei Sun · 私人访客记录</h1>
 <p>记录保留 90 天 · 来访记录时区：<strong id="display-time-zone">本机时区</strong> · 最新记录每分钟刷新，采集和同步可能有延迟。</p>
-<p>停留和深度按本批次记录汇总，单次访问与点击详情请展开历史记录。IP 定位为近似值，匿名标签不能确认个人身份。</p>
+<p>本批次内，标签相同的来访归为一组。标签保存在浏览器里，无标签的来访按 IP 汇总。IP 定位为近似值。</p>
 <form id="login"><label for="token">管理员访问密钥</label><input id="token" type="password" required maxlength="256" autocomplete="off" spellcheck="false"><button type="submit">查看记录</button></form>
 <div id="controls" class="controls" hidden><button id="refresh">刷新最新记录</button><button id="older" class="secondary" disabled>更早记录</button><button id="logout" class="secondary">退出</button></div>
 <p id="status" role="status" aria-live="polite">请输入密钥。密钥只保存在当前页面内存中。</p>
@@ -52,7 +52,7 @@ const CLIENT = String.raw`
     }
     const wrapper = document.createElement('div'); wrapper.className = 'table-wrap';
     const table = document.createElement('table'); const thead = table.createTHead(); const heading = thead.insertRow();
-    for (const title of ['IP / 匿名标签','近似位置 / 网络','页面访问次数','首次 / 最近记录','设备','停留 / 深度','历史页面访问记录','来源域名']) {
+    for (const title of ['浏览器标签 / 最近 IP','最近位置 / 网络','页面访问次数','首次 / 最近记录','设备','停留 / 深度','历史页面访问记录','来源域名']) {
       const th = document.createElement('th'); th.scope = 'col'; th.textContent = title; heading.append(th);
     }
     const body = table.createTBody();
@@ -62,16 +62,25 @@ const CLIENT = String.raw`
       const seconds = hasCurrentMetrics ? v.totalVisibleSeconds : v.legacyActiveSeconds;
       const depth = hasCurrentMetrics ? Math.max(...v.visits.map(visit => visit.maxScrollPercent)) : v.legacyDisplayDepthPercent;
       const totals = '停留 ' + duration(seconds) + '\n深度：' + depth + '%';
-      const values = [v.ip + '\n' + v.visitorId,
+      const hasLabel = v.visitorId !== 'anonymous';
+      const ips = v.ips || [v.ip];
+      const identity = [hasLabel ? v.visitorId : '无标签（按 IP 汇总）', v.ip];
+      if (ips.length > 1) identity.push('本批次 ' + ips.length + ' 个 IP');
+      const values = [identity.join('\n'),
         [v.city,v.region,v.country].filter(Boolean).join(', ') + '\n' + [v.asOrganization,v.asn ? 'AS'+v.asn : ''].filter(Boolean).join(' / '),
         String(v.visitCount), time(v.firstSeen)+'\n'+time(v.lastSeen),
         [v.deviceType,v.browser,v.os,v.browserTimezone,v.colorScheme].filter(Boolean).join(' / '), totals];
       for (const value of values) row.insertCell().textContent = value;
       const visitsCell = row.insertCell();
       const details = document.createElement('details');
-      details.dataset.visitor = v.ip+'|'+v.visitorId;
+      details.dataset.visitor = hasLabel ? 'browser:' + v.visitorId : 'ip:' + v.ip;
       details.open = expanded.has(details.dataset.visitor);
       const summary = document.createElement('summary'); summary.textContent = '查看记录'; details.append(summary);
+      if (ips.length > 1) {
+        const networks = document.createElement('p');
+        networks.textContent = '本批次 IP\n' + ips.join('\n');
+        details.append(networks);
+      }
       for (const visit of v.visits) {
         const entry = document.createElement('p');
         entry.textContent = visit.path+'\n首次记录 '+time(visit.firstSeen)+'\n最近记录 '+time(visit.lastSeen)+'\n停留 '+duration(visit.visibleMs/1000)+'\n深度：'+visit.maxScrollPercent+'%';
@@ -112,7 +121,7 @@ const CLIENT = String.raw`
       nextCursor = data.nextCursor; viewingHistory = Boolean(cursor); updatedAt = time(new Date().toISOString());
       showTimeZone();
       render(data); $('controls').hidden = false; $('login').hidden = true;
-      status('更新于 '+updatedAt+'。本批次 '+data.totalEventsLoaded+' 条事件，'+data.visitors.length+' 个 IP / 浏览器组合。'+(data.firstEvent ? '覆盖 '+time(data.firstEvent)+' 至 '+time(data.lastEvent)+'。' : '')+'次数和时长仅汇总当前批次，不代表全部 90 天。'+(viewingHistory ? '历史批次已暂停自动刷新。' : '每分钟自动刷新。')+(nextCursor ? '可继续查看更早记录。' : '已到记录末尾。'));
+      status('更新于 '+updatedAt+'。本批次 '+data.totalEventsLoaded+' 条事件，'+data.visitors.length+' 组来访记录。'+(data.firstEvent ? '覆盖 '+time(data.firstEvent)+' 至 '+time(data.lastEvent)+'。' : '')+'次数和时长仅汇总当前批次，不代表全部 90 天。'+(viewingHistory ? '历史批次已暂停自动刷新。' : '每分钟自动刷新。')+(nextCursor ? '可继续查看更早记录。' : '已到记录末尾。'));
     } catch (error) {
       if (current === generation) status(automatic ? '自动刷新失败；仍显示 '+updatedAt+' 的记录，请重试。' : '加载失败或超时，请重试。', true);
     } finally {

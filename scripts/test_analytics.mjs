@@ -97,6 +97,29 @@ assert.equal(combined.totalMeasuredActiveSeconds,50);assert.equal(combined.legac
 assert.equal(combined.visits.find(v=>v.path==='/publications.html').maxScrollPercent,0);
 assert.equal(combined.visits.find(v=>v.path==='/').visibleMs,45000);
 
+// A browser can change networks during a page visit. Shared IPs alone do not link labels.
+const wifiIp = '203.0.113.10', mobileIp = '203.0.113.11';
+const initial = { ...sample(visitId, '/', 5000, 5000, 20, '2026-10-31T00:00:05Z'),
+ ip: wifiIp, visitorId: base.visitorId, asOrganization: 'Wi-Fi' };
+const afterNetworkChange = { ...initial, timestamp: '2026-10-31T00:00:10Z',
+ ip: mobileIp, asOrganization: 'Mobile', visibleMs: 10000, activeMs: 10000, maxScrollPercent: 40 };
+const sameNetworkDifferentBrowser = { ...initial, visitorId: 'fedcba9876543210' };
+const noLabel = { ...initial, visitorId: '' };
+const browserGroups = aggregateVisitors([initial, sameNetworkDifferentBrowser, afterNetworkChange,
+ noLabel, { ...noLabel, ip: mobileIp }]);
+assert.equal(browserGroups.length, 4);
+const linked = browserGroups.find(v => v.visitorId === base.visitorId);
+assert.deepEqual(linked.ips, [wifiIp, mobileIp]);
+assert.equal(linked.ip, mobileIp);
+assert.equal(linked.asOrganization, 'Mobile');
+assert.equal(linked.firstSeen, initial.timestamp);
+assert.equal(linked.lastSeen, afterNetworkChange.timestamp);
+assert.equal(linked.visitCount, 1);
+assert.equal(linked.totalVisibleSeconds, 10);
+assert.equal(linked.maxScrollPercent, 40);
+assert.deepEqual(browserGroups.find(v => v.visitorId === sameNetworkDifferentBrowser.visitorId).ips, [wifiIp]);
+assert.deepEqual(new Set(browserGroups.filter(v => v.visitorId === 'anonymous').map(v => v.ip)), new Set([wifiIp, mobileIp]));
+
 const source=readFileSync(new URL('../assets/analytics.js',import.meta.url),'utf8');
 function browser(path, { online = true, storageBlocked = false, origin = ORIGIN, failNetwork = false } = {}) {
  const requests=[],readKeys=[],timers=[],scheduled=new Map(),listeners={},documentListeners={};
